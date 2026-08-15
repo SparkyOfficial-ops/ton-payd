@@ -4,6 +4,8 @@ members = [
     "crates/tonpay-domain",
     "crates/tonpay-crypto",
     "crates/tonpay-ton",
+    "crates/tonpay-store",
+    "crates/tonpay-payout",
 ]
 
 [workspace.package]
@@ -19,6 +21,8 @@ authors = ["SparkyOfficial <sparkyalternative1515@gmail.com>"]
 tonpay-domain = { path = "crates/tonpay-domain" }
 tonpay-crypto = { path = "crates/tonpay-crypto" }
 tonpay-ton = { path = "crates/tonpay-ton" }
+tonpay-store = { path = "crates/tonpay-store" }
+tonpay-payout = { path = "crates/tonpay-payout" }
 
 # Async & core
 tokio = { version = "1.43", features = ["full"] }
@@ -34,6 +38,15 @@ ulid = { version = "1.1", features = ["serde"] }
 chrono = { version = "0.4", features = ["serde"] }
 base64 = "0.22"
 hex = "0.4"
+urlencoding = "2.1"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+# HTTP & rate limiting
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+governor = "0.8"
+
+# Database
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring", "sqlite", "postgres", "migrate", "chrono", "json"] }
 
 # Crypto
 ed25519-dalek = { version = "2.1", features = ["rand_core", "zeroize"] }
