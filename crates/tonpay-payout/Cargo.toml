@@ -1,0 +1,28 @@
+[package]
+name = "tonpay-payout"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Highload Wallet v3 Guard payout engine with double-spend protection, 23-bit slot allocator, and adaptive batching"
+
+[dependencies]
+async-trait.workspace = true
+chrono.workspace = true
+metrics.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tonpay-crypto.workspace = true
+tonpay-domain.workspace = true
+tonpay-store.workspace = true
+tonpay-ton.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tokio.workspace = true
