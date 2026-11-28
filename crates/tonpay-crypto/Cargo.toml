@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "Key management, Argon2id+AES-256-GCM keystore, zeroized Ed25519 signer, HMAC webhooks, and API key auth"
+description = "Key management, Argon2id+AES-256-GCM keystore, zeroized Ed25519 signer, RemoteSigner, HMAC webhooks, and API key auth"
 
 [dependencies]
 aes-gcm.workspace = true
@@ -17,14 +17,17 @@ ed25519-dalek.workspace = true
 hex.workspace = true
 hmac.workspace = true
 rand.workspace = true
+reqwest.workspace = true
 secrecy.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 subtle.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
 tokio.workspace = true
+wiremock.workspace = true
