@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use tonpay_domain::{Asset, NanoAmount, PayoutItem, TonAddress};
-use tonpay_ton::TonTransport;
+use tonpay_ton::{estimate_recursive_self_call_ton, TonTransport};
 
 use crate::config::PayoutConfig;
 use crate::jetton_resolver::JettonWalletResolver;
@@ -43,7 +43,8 @@ impl PreflightChecker {
     }
 
     pub async fn check_batch(&self, items: &[PayoutItem]) -> Result<PreflightResult, PayoutError> {
-        let mut required_ton = self.config.gas_reserve_nano;
+        let recursive_self_call = estimate_recursive_self_call_ton(items.len())?;
+        let mut required_ton = self.config.gas_reserve_nano.checked_add(recursive_self_call)?;
         let mut jetton_totals: HashMap<TonAddress, NanoAmount> = HashMap::new();
         let mut recipient_bounce_overrides = HashMap::new();
 
