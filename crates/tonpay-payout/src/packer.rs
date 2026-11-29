@@ -4,8 +4,9 @@ use std::sync::Arc;
 use tonpay_crypto::PayoutSigner;
 use tonpay_domain::{Asset, PayoutBatch, PayoutItem, TonAddress};
 use tonpay_ton::{
-    build_highload_v3_external_message, build_jetton_transfer_body, build_text_comment_cell,
-    HighloadV3Config, JettonTransferParams, OutActionSendMsg, SignedHighloadBatch,
+    build_highload_v3_recursive_external_message, build_jetton_transfer_body,
+    build_text_comment_cell, HighloadV3Config, JettonTransferParams, OutActionSendMsg,
+    SignedHighloadBatch,
 };
 
 use crate::config::PayoutConfig;
@@ -101,7 +102,7 @@ impl BatchPacker {
             subwallet_id: self.config.subwallet_id,
             timeout_sec: self.config.wallet_timeout_sec,
         };
-        let signed = build_highload_v3_external_message(
+        let signed = build_highload_v3_recursive_external_message(
             &hl_cfg,
             self.signer.as_ref(),
             batch.query_id,
