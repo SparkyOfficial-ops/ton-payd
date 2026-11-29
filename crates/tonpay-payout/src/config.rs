@@ -5,6 +5,8 @@ use tonpay_ton::{
     HIGHLOAD_V3_DEFAULT_TIMEOUT_SEC,
 };
 
+use crate::policy::PolicyConfig;
+
 /// Configuration for the Highload Wallet v3 Pay-Out Guard engine.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PayoutConfig {
@@ -14,7 +16,7 @@ pub struct PayoutConfig {
     /// Extra safety margin added on top of `wallet_timeout_sec` before reusing a released 23-bit slot
     /// or confirming on-chain expiry (`released_at + wallet_timeout + safety_margin`).
     pub slot_safety_margin_sec: u32,
-    /// Maximum items per payout batch (up to 254 single list; >254 uses recursive lists).
+    /// Maximum items per payout batch (up to 254 single list; >254 uses recursive lists, e.g., 500–1000).
     pub max_batch_size: usize,
     /// Maximum wait duration before flushing a partial batch.
     pub max_wait_ms: u64,
@@ -35,6 +37,9 @@ pub struct PayoutConfig {
     pub expiry_check_grace_sec: i64,
     /// If RPC `is_processed` fails this many consecutive times after expiry, escalate to `MANUAL_REVIEW`.
     pub max_expiry_check_errors: u32,
+    /// Financial limits, whitelist/blacklist, and manual-approval thresholds.
+    #[serde(default)]
+    pub policy: PolicyConfig,
 }
 
 impl PayoutConfig {
@@ -54,6 +59,7 @@ impl PayoutConfig {
             default_webhook_url: None,
             expiry_check_grace_sec: 15,
             max_expiry_check_errors: 3,
+            policy: PolicyConfig::permissive(),
         }
     }
 
