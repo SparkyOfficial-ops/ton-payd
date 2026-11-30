@@ -13,11 +13,13 @@ use tracing::{error, info, warn};
 use ulid::Ulid;
 
 use crate::allocator::QueryIdAllocator;
+use crate::approval::ApprovalService;
 use crate::batcher::{AdaptiveBatcher, FlushReason};
 use crate::config::PayoutConfig;
 use crate::jetton_resolver::JettonWalletResolver;
 use crate::manual_review::{BatchInspection, ManualReviewService};
 use crate::packer::BatchPacker;
+use crate::policy::{PolicyDecision, PolicyGuard};
 use crate::preflight::PreflightChecker;
 use crate::recovery::{CrashRecovery, RecoveryReport};
 use crate::tracker::BatchTracker;
@@ -36,6 +38,8 @@ pub struct HighloadGuardEngine {
     tracker: Arc<BatchTracker>,
     recovery: Arc<CrashRecovery>,
     manual_review: Arc<ManualReviewService>,
+    policy: Arc<PolicyGuard>,
+    approvals: Arc<ApprovalService>,
     batcher: Mutex<AdaptiveBatcher>,
 }
 
@@ -74,6 +78,11 @@ impl HighloadGuardEngine {
             Arc::clone(&tracker),
         ));
         let manual_review = Arc::new(ManualReviewService::new(config.clone(), Arc::clone(&store)));
+        let policy = Arc::new(PolicyGuard::new(config.policy.clone()));
+        let approvals = Arc::new(ApprovalService::new(
+            Arc::clone(&store),
+            config.default_webhook_url.clone(),
+        ));
         let batcher = Mutex::new(AdaptiveBatcher::new(
             config.max_batch_size,
             config.max_wait_ms,
@@ -89,6 +98,8 @@ impl HighloadGuardEngine {
             tracker,
             recovery,
             manual_review,
+            policy,
+            approvals,
             batcher,
         }
     }
@@ -147,6 +158,21 @@ impl HighloadGuardEngine {
             ));
         }
 
+        let initial_status = match self.policy.evaluate(self.store.as_ref(), &input).await? {
+            PolicyDecision::Allow => PayoutStatus::Queued,
+            PolicyDecision::RequireManualApproval { reason } => {
+                warn!(
+                    idempotency_key = %input.idempotency_key,
+                    %reason,
+                    "payout held in PENDING_APPROVAL by PolicyGuard"
+                );
+                PayoutStatus::PendingApproval
+            }
+            PolicyDecision::Reject { reason } => {
+                return Err(PayoutError::PolicyRejected(reason));
+            }
+        };
+
         let now = Utc::now();
         let item = PayoutItem {
             id: format!("po_{}", Ulid::new()),
@@ -160,7 +186,7 @@ impl HighloadGuardEngine {
             bounce: input.bounce.unwrap_or(false),
             attach_ton: input.attach_ton,
             forward_ton_amount: input.forward_ton_amount,
-            status: PayoutStatus::Queued,
+            status: initial_status,
             error_reason: None,
             webhook_url: input.webhook_url,
             created_at: now,
@@ -389,6 +415,18 @@ impl HighloadGuardEngine {
             items,
             on_chain_processed,
         })
+    }
+
+    pub async fn approve_payout(&self, payout_id: &str) -> Result<PayoutItem, PayoutError> {
+        self.approvals.approve(payout_id).await
+    }
+
+    pub async fn reject_payout(
+        &self,
+        payout_id: &str,
+        reason: &str,
+    ) -> Result<PayoutItem, PayoutError> {
+        self.approvals.reject(payout_id, reason).await
     }
 
     pub async fn resolve_manual_review(
