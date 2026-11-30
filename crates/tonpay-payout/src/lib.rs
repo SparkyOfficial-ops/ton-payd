@@ -1,4 +1,5 @@
 pub mod allocator;
+pub mod approval;
 pub mod batcher;
 pub mod config;
 pub mod engine;
@@ -6,11 +7,13 @@ pub mod error;
 pub mod jetton_resolver;
 pub mod manual_review;
 pub mod packer;
+pub mod policy;
 pub mod preflight;
 pub mod recovery;
 pub mod tracker;
 
 pub use allocator::QueryIdAllocator;
+pub use approval::ApprovalService;
 pub use batcher::{AdaptiveBatcher, FlushReason};
 pub use config::PayoutConfig;
 pub use engine::HighloadGuardEngine;
@@ -18,6 +21,7 @@ pub use error::PayoutError;
 pub use jetton_resolver::JettonWalletResolver;
 pub use manual_review::{BatchInspection, ManualReviewService};
 pub use packer::BatchPacker;
+pub use policy::{PolicyConfig, PolicyDecision, PolicyGuard};
 pub use preflight::{PreflightChecker, PreflightResult};
 pub use recovery::{CrashRecovery, RecoveryReport};
 pub use tracker::BatchTracker;
