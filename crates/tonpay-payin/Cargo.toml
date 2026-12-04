@@ -1,0 +1,26 @@
+[package]
+name = "tonpay-payin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Non-custodial TON and TEP-74 Jetton Pay-In invoice engine with strict Jetton wallet anti-spoofing"
+
+[dependencies]
+chrono.workspace = true
+hex.workspace = true
+metrics.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tonpay-domain.workspace = true
+tonpay-store.workspace = true
+tonpay-ton.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
