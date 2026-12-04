@@ -6,6 +6,8 @@ members = [
     "crates/tonpay-ton",
     "crates/tonpay-store",
     "crates/tonpay-payout",
+    "crates/tonpay-payin",
+    "crates/tonpay-webhook",
 ]
 
 [workspace.package]
@@ -23,6 +25,8 @@ tonpay-crypto = { path = "crates/tonpay-crypto" }
 tonpay-ton = { path = "crates/tonpay-ton" }
 tonpay-store = { path = "crates/tonpay-store" }
 tonpay-payout = { path = "crates/tonpay-payout" }
+tonpay-payin = { path = "crates/tonpay-payin" }
+tonpay-webhook = { path = "crates/tonpay-webhook" }
 
 # Async & core
 tokio = { version = "1.43", features = ["full"] }
