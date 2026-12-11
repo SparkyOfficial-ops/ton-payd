@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TON Checkout — ton-payd</title>
+  <link rel="icon" type="image/svg+xml" href="/ui/assets/favicon.svg" />
+  <link rel="stylesheet" href="/ui/assets/styles.css" />
+</head>
+<body>
+  <div class="checkout-wrap">
+    <div class="card">
+      <div class="header-row">
+        <div class="brand">
+          <img src="/ui/assets/favicon.svg" width="26" height="26" alt="TON" />
+          <span>ton-payd Checkout</span>
+        </div>
+        <span id="status-badge" class="badge badge-pending">LOADING</span>
+      </div>
+
+      <div id="loading-view" class="muted" style="text-align:center; padding: 28px 0;">
+        Fetching invoice details...
+      </div>
+
+      <div id="error-view" class="alert-banner hidden"></div>
+
+      <div id="invoice-view" class="hidden">
+        <div class="amount-box">
+          <div class="amount-value" id="amount-display">—</div>
+          <div class="amount-sub" id="asset-display">—</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="amount-sub" id="received-display">Received: 0</div>
+        </div>
+
+        <div class="qr-box" id="qr-container"></div>
+
+        <div class="warn-note">
+          Include the exact <strong>Comment / Memo</strong> below so your payment is matched automatically.
+        </div>
+
+        <div class="field">
+          <span class="field-label">Recipient TON Address</span>
+          <div class="copy-row">
+            <code id="pay-address">—</code>
+            <button class="btn btn-secondary btn-sm" data-copy="pay-address">Copy</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Comment / Memo (Required)</span>
+          <div class="copy-row">
+            <code id="pay-memo">—</code>
+            <button class="btn btn-secondary btn-sm" data-copy="pay-memo">Copy</button>
+          </div>
+        </div>
+
+        <div class="actions-row" style="margin-top: 18px;">
+          <a id="deeplink-btn" class="btn btn-primary btn-block" href="#">
+            Open in TON Wallet
+          </a>
+          <button id="copy-tc-btn" class="btn btn-secondary btn-block" type="button">
+            Copy TonConnect Payload JSON
+          </button>
+        </div>
+
+        <div class="header-row" style="margin-top: 16px; margin-bottom: 0;">
+          <span class="muted" id="invoice-id-label">ID: —</span>
+          <span class="muted" id="ttl-label">Expires: —</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/ui/assets/checkout.js"></script>
+</body>
+</html>
