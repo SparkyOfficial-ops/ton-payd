@@ -8,6 +8,8 @@ members = [
     "crates/tonpay-payout",
     "crates/tonpay-payin",
     "crates/tonpay-webhook",
+    "crates/tonpay-api",
+    "crates/tonpay-cli",
 ]
 
 [workspace.package]
@@ -27,6 +29,21 @@ tonpay-store = { path = "crates/tonpay-store" }
 tonpay-payout = { path = "crates/tonpay-payout" }
 tonpay-payin = { path = "crates/tonpay-payin" }
 tonpay-webhook = { path = "crates/tonpay-webhook" }
+tonpay-api = { path = "crates/tonpay-api" }
+
+# HTTP server & OpenAPI
+axum = "0.8"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+utoipa = { version = "5", features = ["axum_extras", "chrono"] }
+utoipa-swagger-ui = { version = "9", features = ["axum"] }
+rust-embed = "8"
+mime_guess = "2"
+
+# CLI & config
+clap = { version = "4.5", features = ["derive", "env"] }
+figment = { version = "0.10", features = ["toml", "env"] }
+toml = "0.8"
 
 # Async & core
 tokio = { version = "1.43", features = ["full"] }
@@ -67,6 +84,7 @@ subtle = "2.6"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 metrics = "0.24"
+metrics-exporter-prometheus = { version = "0.16", default-features = false }
 
 # Testing
 proptest = "1.5"
