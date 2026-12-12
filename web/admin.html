@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ton-payd Operations Console</title>
+  <link rel="icon" type="image/svg+xml" href="/ui/assets/favicon.svg" />
+  <link rel="stylesheet" href="/ui/assets/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="header-row">
+      <div class="brand">
+        <img src="/ui/assets/favicon.svg" width="28" height="28" alt="TON" />
+        <span>ton-payd Console</span>
+      </div>
+      <div class="actions-row">
+        <input id="api-key-input" type="password" placeholder="Admin Bearer API Key" />
+        <button id="connect-btn" class="btn btn-primary btn-sm" type="button">Connect</button>
+        <a class="btn btn-secondary btn-sm" href="/docs" target="_blank">Swagger /docs</a>
+        <a class="btn btn-secondary btn-sm" href="/metrics" target="_blank">/metrics</a>
+      </div>
+    </div>
+
+    <div id="mr-alert" class="alert-banner hidden">
+      <span><strong>ACTION REQUIRED:</strong> <span id="mr-count">0</span> payout batch(es) in <code>MANUAL_REVIEW</code>. Verify on-chain before resolving.</span>
+      <button class="btn btn-danger btn-sm" id="jump-mr-btn" type="button">Inspect Manual Review</button>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-card">
+        <div class="stat-label">Payout Wallet Balance</div>
+        <div class="stat-val" id="stat-balance">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">23-bit Slot Utilization</div>
+        <div class="stat-val" id="stat-slots">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Manual Review Batches</div>
+        <div class="stat-val" id="stat-mr">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Webhook DLQ Count</div>
+        <div class="stat-val" id="stat-dlq">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="btn tab-btn active" data-tab="batches">Payout Batches</button>
+        <button class="btn tab-btn" data-tab="payouts">Payout Queue</button>
+        <button class="btn tab-btn" data-tab="invoices">Pay-In Invoices</button>
+        <button class="btn tab-btn" data-tab="webhooks">Webhook DLQ</button>
+      </div>
+
+      <div id="tab-batches">
+        <div class="header-row">
+          <span class="muted">Highload Wallet v3 Batches</span>
+          <div class="actions-row">
+            <button id="refresh-btn" class="btn btn-secondary btn-sm">Refresh</button>
+            <button id="drain-btn" class="btn btn-primary btn-sm">Drain Queue</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Batch ID</th>
+              <th>Query ID (shift/bit)</th>
+              <th>Items</th>
+              <th>State</th>
+              <th>Error / Note</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="batches-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-payouts" class="hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Payout ID</th>
+              <th>Idempotency Key</th>
+              <th>Recipient</th>
+              <th>Asset</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Approval</th>
+            </tr>
+          </thead>
+          <tbody id="payouts-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-invoices" class="hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice ID</th>
+              <th>External ID</th>
+              <th>Asset</th>
+              <th>Expected / Received</th>
+              <th>Memo</th>
+              <th>Status</th>
+              <th>Checkout</th>
+            </tr>
+          </thead>
+          <tbody id="invoices-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-webhooks" class="hidden">
+        <div class="header-row">
+          <span class="muted">Dead Letter Queue (Exhausted Deliveries)</span>
+          <button id="replay-dlq-btn" class="btn btn-primary btn-sm">Replay All DLQ</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Delivery ID</th>
+              <th>Event</th>
+              <th>Target URL</th>
+              <th>Attempts</th>
+              <th>Last Error</th>
+            </tr>
+          </thead>
+          <tbody id="webhooks-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script src="/ui/assets/admin.js"></script>
+</body>
+</html>
