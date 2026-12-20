@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tonpay
+      POSTGRES_USER: tonpay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tonpay_secret}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tonpay -d tonpay"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ton-payd:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      TONPAY_CONFIG: /etc/ton-payd/ton-payd.toml
+      TONPAY_DATABASE__URL: postgres://tonpay:${POSTGRES_PASSWORD:-tonpay_secret}@postgres:5432/tonpay
+      TONPAY_KEYSTORE_PASSPHRASE: ${TONPAY_KEYSTORE_PASSPHRASE:-change-me}
+      TONPAY_ENABLE_UI: "true"
+      TONPAY_JSON_LOGS: "true"
+    volumes:
+      - ./ton-payd.example.toml:/etc/ton-payd/ton-payd.toml:ro
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./grafana-dashboard.json:/var/lib/grafana/dashboards/ton-payd.json:ro
+
+volumes:
+  pg_data:
