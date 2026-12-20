@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: ton-payd
+    orgId: 1
+    folder: TON Payments
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
