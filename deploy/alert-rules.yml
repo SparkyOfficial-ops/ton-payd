@@ -1,0 +1,47 @@
+groups:
+  - name: ton-payd-critical
+    rules:
+      - alert: TonPayManualReviewRequired
+        expr: tonpay_manual_review_batches > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Highload v3 payout batch requires MANUAL_REVIEW"
+          description: "{{ $value }} payout batch(es) entered MANUAL_REVIEW due to ambiguous on-chain status after timeout. Inspect with `ton-payd batches list --state MANUAL_REVIEW` before resolving."
+
+      - alert: TonPayIndexerLagHigh
+        expr: tonpay_indexer_lag_seconds > 60
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TON Pay-In indexer lag exceeded 60 seconds"
+          description: "Current indexer lag is {{ $value }}s. Check Toncenter / ADNL RPC health."
+
+      - alert: TonPayWebhookDlqBacklog
+        expr: tonpay_webhook_dlq_total > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Webhook deliveries moved to DLQ"
+          description: "{{ $value }} webhook(s) exhausted retries and entered DLQ. Run `ton-payd webhooks replay` after receiver recovery."
+
+      - alert: TonPayHighloadSlotPressure
+        expr: tonpay_highload_slot_utilization_ratio > 0.75
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Highload v3 23-bit query_id slot utilization above 75%"
+          description: "Slot utilization ratio is {{ $value }}."
+
+      - alert: TonPayLowTonGasBalance
+        expr: tonpay_wallet_balance_nano{asset="TON"} < 1000000000
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Payout Highload wallet TON balance below 1 TON"
+          description: "Top up Highload Wallet v3 gas balance immediately."
