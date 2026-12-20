@@ -1,0 +1,116 @@
+# ton-payd production configuration example
+# Every setting can be overridden via environment variables prefixed with TONPAY_
+# using `__` for nesting (e.g. TONPAY_DATABASE__URL, TONPAY_WEBHOOK__HMAC_SECRET).
+
+[server]
+bind_addr = "0.0.0.0:8080"
+public_base_url = "https://pay.merchant.example"
+enable_ui = true
+
+[database]
+# Single-node zero-config SQLite WAL:
+# url = "sqlite:///var/lib/ton-payd/ton-payd.db"
+# Production PostgreSQL (enables pg_advisory_lock split-brain protection):
+url = "postgres://tonpay:tonpay_secret@postgres:5432/tonpay"
+max_connections = 16
+
+[transport]
+failover_threshold = 3
+failover_cooldown_sec = 30
+
+# Multi-endpoint Toncenter pool with token-bucket rate limiting and automatic 429 failover
+[[transport.toncenter_endpoints]]
+name = "toncenter-primary"
+base_url = "https://toncenter.com/api/v2"
+api_key = ""
+max_rps = 10
+timeout_ms = 10000
+
+[[transport.toncenter_endpoints]]
+name = "toncenter-backup"
+base_url = "https://toncenter.com/api/v2"
+api_key = ""
+max_rps = 5
+timeout_ms = 10000
+
+# Optional Phase 2 ADNL LiteServer (tried first; fails over cleanly to Toncenter pool)
+# [[transport.adnl_liteservers]]
+# name = "liteserver-1"
+# host = "127.0.0.1"
+# port = 43679
+# server_public_key_b64 = "BASE64_PUBKEY"
+# connect_timeout_ms = 3000
+
+# Non-custodial Pay-In module (requires NO private key!)
+[payin]
+merchant_address = "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c"
+memo_prefix = "tp_"
+default_ttl_sec = 1800
+amount_tolerance_bps = 10
+poll_interval_ms = 2000
+fetch_limit = 50
+default_webhook_url = "https://merchant.example/webhooks/ton-payd"
+
+# Strict Jetton Master whitelist — closes fake-USDT spoofing attacks
+[[payin.jettons]]
+symbol = "USDT"
+master = "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs"
+decimals = 6
+
+# Highload Wallet v3 Pay-Out Guard (omit entire [payout] section for Zero-Trust Pay-In-only mode)
+[payout]
+wallet_address = "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c"
+subwallet_id = 4269
+wallet_timeout_sec = 300
+slot_safety_margin_sec = 60
+# >254 activates recursive Highload v3 internal action lists (500-1000+ transfers per tx)
+max_batch_size = 500
+max_wait_ms = 2000
+poll_interval_ms = 1500
+gas_reserve_nano = "200000000"
+default_webhook_url = "https://merchant.example/webhooks/ton-payd"
+keystore_path = "/etc/ton-payd/wallet.keystore.json"
+keystore_passphrase_env = "TONPAY_KEYSTORE_PASSPHRASE"
+
+# Optional HSM / isolated RemoteSigner instead of local keystore:
+# [payout.remote_signer]
+# endpoint_url = "https://hsm-signer.internal:8443"
+# bearer_token = "replace-me"
+# client_identity_pem_path = "/etc/ton-payd/mtls-client.pem"
+# ca_cert_pem_path = "/etc/ton-payd/ca.pem"
+# timeout_ms = 5000
+
+# Financial Policy Guard limits (all values in smallest integer units!)
+[payout.policy.max_single_payout]
+TON = "100000000000" # 100 TON
+
+[payout.policy.max_hourly_payout]
+TON = "500000000000" # 500 TON/hour
+
+[payout.policy.max_daily_payout]
+TON = "2000000000000" # 2000 TON/day
+
+[payout.policy.manual_approval_threshold]
+TON = "25000000000" # >25 TON held in PENDING_APPROVAL
+
+[webhook]
+hmac_secret = "whsec_replace_with_strong_random_secret"
+max_attempts = 10
+poll_interval_ms = 1000
+request_timeout_ms = 8000
+
+# Scoped Bearer API keys (supports plaintext or sha256:<64hex>)
+[[api_keys]]
+name = "checkout-backend"
+key = "tp_inv_replace_me"
+scopes = ["invoices:*"]
+
+[[api_keys]]
+name = "payout-service"
+key = "tp_pay_replace_me"
+scopes = ["payouts:*"]
+
+[[api_keys]]
+name = "ops-admin"
+key = "tp_adm_replace_me"
+scopes = ["admin"]
