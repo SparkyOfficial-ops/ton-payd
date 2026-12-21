@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ton-payd
+  labels:
+    app: ton-payd
+spec:
+  # Safe to scale >1 with PostgreSQL: pg_advisory_lock guarantees only ONE replica drives Highload v3!
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ton-payd
+  template:
+    metadata:
+      labels:
+        app: ton-payd
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8080"
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: ton-payd
+          image: ghcr.io/sparkyofficial-ops/ton-payd:latest
+          args: ["serve"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: TONPAY_JSON_LOGS
+              value: "true"
+            - name: TONPAY_DATABASE__URL
+              valueFrom:
+                secretKeyRef:
+                  name: ton-payd-secrets
+                  key: database-url
+            - name: TONPAY_KEYSTORE_PASSPHRASE
+              valueFrom:
+                secretKeyRef:
+                  name: ton-payd-secrets
+                  key: keystore-passphrase
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 64Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ton-payd
+spec:
+  selector:
+    app: ton-payd
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
