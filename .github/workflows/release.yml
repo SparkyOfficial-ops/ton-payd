@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked --bin ton-payd
+      - run: |
+          tar -czf ton-payd-linux-x86_64.tar.gz -C target/release ton-payd
+          sha256sum ton-payd-linux-x86_64.tar.gz > ton-payd-linux-x86_64.tar.gz.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ton-payd-linux-x86_64.tar.gz
+            ton-payd-linux-x86_64.tar.gz.sha256
