@@ -46,7 +46,8 @@ async fn toncenter_pool_fails_over_on_429_rate_limit() {
     .unwrap();
 
     let wallet = TonAddress::new(0, [0x44; 32]);
-    let boc = serialize_boc_base64(&build_external_in_message(&wallet, None, Cell::empty()).unwrap());
+    let boc =
+        serialize_boc_base64(&build_external_in_message(&wallet, None, Cell::empty()).unwrap());
     let res = pool.send_boc(&boc).await.unwrap();
     assert_eq!(res.provider, "backup");
     assert_eq!(res.boc_hash, "abcdef123456");

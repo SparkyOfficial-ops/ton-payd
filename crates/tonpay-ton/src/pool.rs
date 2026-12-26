@@ -86,9 +86,10 @@ impl TonTransport for ToncenterPool {
     }
 
     async fn get_chain_time(&self) -> Result<i64, TonError> {
-        self.run_with_failover("get_chain_time", |c| async move {
-            c.get_chain_time().await
-        })
+        self.run_with_failover(
+            "get_chain_time",
+            |c| async move { c.get_chain_time().await },
+        )
         .await
     }
 

@@ -49,7 +49,10 @@ fn text_and_binary_comment_roundtrip_including_snake_overflow() {
     let long = "a".repeat(260);
     let long_cell = build_text_comment_cell(&long).unwrap();
     assert!(!long_cell.refs().is_empty());
-    assert_eq!(parse_text_comment_cell(&long_cell).as_deref(), Some(long.as_str()));
+    assert_eq!(
+        parse_text_comment_cell(&long_cell).as_deref(),
+        Some(long.as_str())
+    );
 
     let bin = build_binary_comment_cell(0x1122_3344_5566_7788).unwrap();
     assert_eq!(parse_binary_comment_cell(&bin), Some(0x1122_3344_5566_7788));

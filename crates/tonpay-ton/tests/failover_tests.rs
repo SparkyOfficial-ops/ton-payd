@@ -37,10 +37,7 @@ async fn failover_transport_falls_back_from_unreachable_adnl_to_healthy_provider
     fake.set_account(wallet, NanoAmount::ONE_TON, AccountStatus::Active);
 
     let failover = FailoverTonTransport::new(
-        vec![
-            adnl as Arc<dyn TonTransport>,
-            fake as Arc<dyn TonTransport>,
-        ],
+        vec![adnl as Arc<dyn TonTransport>, fake as Arc<dyn TonTransport>],
         2,
         Duration::from_secs(30),
     )

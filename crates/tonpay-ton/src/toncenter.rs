@@ -174,10 +174,7 @@ impl ToncenterClient {
         });
         let resp = self.post_json("runGetMethod", payload).await?;
         let result = resp.get("result").cloned().unwrap_or(resp);
-        let exit_code = result
-            .get("exit_code")
-            .and_then(Value::as_i64)
-            .unwrap_or(0);
+        let exit_code = result.get("exit_code").and_then(Value::as_i64).unwrap_or(0);
         if exit_code != 0 {
             return Err(TonError::RpcError {
                 code: exit_code as i32,
@@ -214,10 +211,18 @@ impl TonTransport for ToncenterClient {
         let result = resp.get("result").unwrap_or(&resp);
         let balance_str = result
             .get("balance")
-            .and_then(|v| v.as_str().map(String::from).or_else(|| v.as_u64().map(|n| n.to_string())))
+            .and_then(|v| {
+                v.as_str()
+                    .map(String::from)
+                    .or_else(|| v.as_u64().map(|n| n.to_string()))
+            })
             .unwrap_or_else(|| "0".to_string());
         let balance: NanoAmount = balance_str.parse()?;
-        let status = match result.get("state").and_then(Value::as_str).unwrap_or("uninitialized") {
+        let status = match result
+            .get("state")
+            .and_then(Value::as_str)
+            .unwrap_or("uninitialized")
+        {
             "active" => AccountStatus::Active,
             "frozen" => AccountStatus::Frozen,
             "nonexist" => AccountStatus::Nonexist,
@@ -225,7 +230,11 @@ impl TonTransport for ToncenterClient {
         };
         let last_lt = result
             .pointer("/last_transaction_id/lt")
-            .and_then(|v| v.as_str().and_then(|s| s.parse::<i64>().ok()).or_else(|| v.as_i64()))
+            .and_then(|v| {
+                v.as_str()
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .or_else(|| v.as_i64())
+            })
             .unwrap_or(0);
         let last_tx_hash = result
             .pointer("/last_transaction_id/hash")
@@ -298,9 +307,9 @@ impl TonTransport for ToncenterClient {
         })?;
         let cell = deserialize_boc_base64(&boc)?;
         let mut reader = cell.reader();
-        reader.load_address()?.ok_or_else(|| {
-            TonError::InvalidMessage("get_wallet_address returned addr_none".into())
-        })
+        reader
+            .load_address()?
+            .ok_or_else(|| TonError::InvalidMessage("get_wallet_address returned addr_none".into()))
     }
 
     async fn get_jetton_balance(&self, jetton_wallet: &TonAddress) -> Result<NanoAmount, TonError> {
@@ -341,7 +350,11 @@ impl TonTransport for ToncenterClient {
         for item in arr {
             let lt = item
                 .pointer("/transaction_id/lt")
-                .and_then(|v| v.as_str().and_then(|s| s.parse::<i64>().ok()).or_else(|| v.as_i64()))
+                .and_then(|v| {
+                    v.as_str()
+                        .and_then(|s| s.parse::<i64>().ok())
+                        .or_else(|| v.as_i64())
+                })
                 .unwrap_or(0);
             if let Some(min_lt) = after_lt {
                 if lt <= min_lt {
@@ -365,7 +378,11 @@ impl TonTransport for ToncenterClient {
                     .and_then(|s| TonAddress::parse(s).ok());
                 let val_str = im
                     .get("value")
-                    .and_then(|v| v.as_str().map(String::from).or_else(|| v.as_u64().map(|n| n.to_string())))
+                    .and_then(|v| {
+                        v.as_str()
+                            .map(String::from)
+                            .or_else(|| v.as_u64().map(|n| n.to_string()))
+                    })
                     .unwrap_or_else(|| "0".to_string());
                 let value = val_str.parse::<NanoAmount>().unwrap_or(NanoAmount::ZERO);
                 let msg_hash = im

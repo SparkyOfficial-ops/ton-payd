@@ -6,7 +6,9 @@ use sha2::{Digest, Sha256};
 use tonpay_domain::{NanoAmount, QueryId23, TonAddress};
 
 use crate::boc::deserialize_boc_base64;
-use crate::transport::{AccountState, AccountStatus, ChainTransaction, SendBocResult, TonTransport};
+use crate::transport::{
+    AccountState, AccountStatus, ChainTransaction, SendBocResult, TonTransport,
+};
 use crate::TonError;
 
 /// Scripted fault injected into `FakeTonTransport::send_boc` for deterministic chaos testing.

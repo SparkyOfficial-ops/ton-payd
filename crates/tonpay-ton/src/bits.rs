@@ -172,7 +172,9 @@ impl<'a> BitReader<'a> {
 
     pub fn load_bit(&mut self) -> Result<bool, TonError> {
         if self.cursor >= self.bit_len {
-            return Err(TonError::CellUnderflow("unexpected end of cell bits".into()));
+            return Err(TonError::CellUnderflow(
+                "unexpected end of cell bits".into(),
+            ));
         }
         let byte = self.bytes[self.cursor / 8];
         let bit_offset = 7 - (self.cursor % 8);

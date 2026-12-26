@@ -115,8 +115,11 @@ impl TonTransport for FailoverTonTransport {
     }
 
     async fn get_chain_time(&self) -> Result<i64, TonError> {
-        self.execute("get_chain_time", |p| async move { p.get_chain_time().await })
-            .await
+        self.execute(
+            "get_chain_time",
+            |p| async move { p.get_chain_time().await },
+        )
+        .await
     }
 
     async fn get_account_state(&self, address: &TonAddress) -> Result<AccountState, TonError> {
@@ -180,7 +183,10 @@ impl TonTransport for FailoverTonTransport {
         let hash_owned = after_hash.map(String::from);
         self.execute("get_transactions_after", move |p| {
             let h = hash_owned.clone();
-            async move { p.get_transactions_after(&addr, after_lt, h.as_deref(), limit).await }
+            async move {
+                p.get_transactions_after(&addr, after_lt, h.as_deref(), limit)
+                    .await
+            }
         })
         .await
     }

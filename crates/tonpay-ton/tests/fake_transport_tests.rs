@@ -8,7 +8,11 @@ use tonpay_ton::{
 async fn fake_transport_supports_fault_injection_and_balances() {
     let transport = FakeTonTransport::new(1_780_000_000);
     let wallet = TonAddress::new(0, [0x11; 32]);
-    transport.set_account(wallet, NanoAmount::new(50_000_000_000), AccountStatus::Active);
+    transport.set_account(
+        wallet,
+        NanoAmount::new(50_000_000_000),
+        AccountStatus::Active,
+    );
 
     let st = transport.get_account_state(&wallet).await.unwrap();
     assert_eq!(st.balance, NanoAmount::new(50_000_000_000));

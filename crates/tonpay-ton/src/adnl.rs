@@ -52,7 +52,10 @@ impl AdnlPacketFrame {
         if bytes.len() < 4 + len || len < 64 {
             return Err(TonError::Transport {
                 provider: "adnl-liteclient".into(),
-                detail: format!("ADNL frame length mismatch: declared={len}, actual={}", bytes.len() - 4),
+                detail: format!(
+                    "ADNL frame length mismatch: declared={len}, actual={}",
+                    bytes.len() - 4
+                ),
             });
         }
         let body = &bytes[4..4 + len];
@@ -157,7 +160,10 @@ impl TonTransport for AdnlLiteClientTransport {
         Err(self.unimplemented_query_err("liteServer.runSmcMethod(get_wallet_address)"))
     }
 
-    async fn get_jetton_balance(&self, _jetton_wallet: &TonAddress) -> Result<NanoAmount, TonError> {
+    async fn get_jetton_balance(
+        &self,
+        _jetton_wallet: &TonAddress,
+    ) -> Result<NanoAmount, TonError> {
         self.probe_connection().await?;
         Err(self.unimplemented_query_err("liteServer.runSmcMethod(get_wallet_data)"))
     }

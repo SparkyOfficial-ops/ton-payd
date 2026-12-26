@@ -95,7 +95,11 @@ impl Cell {
 
     /// Counts total cells in this subtree (without deduplication; useful for complexity estimates).
     pub fn total_tree_nodes(&self) -> usize {
-        1 + self.refs.iter().map(|r| r.total_tree_nodes()).sum::<usize>()
+        1 + self
+            .refs
+            .iter()
+            .map(|r| r.total_tree_nodes())
+            .sum::<usize>()
     }
 }
 

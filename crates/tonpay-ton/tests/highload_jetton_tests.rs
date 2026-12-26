@@ -20,8 +20,14 @@ async fn highload_v3_builds_valid_signed_external_boc_for_254_actions() {
         let dest = TonAddress::new(0, [i; 32]);
         let comment = build_text_comment_cell(&format!("payout-{i}")).unwrap();
         actions.push(
-            OutActionSendMsg::simple_transfer(&dest, NanoAmount::new(100_000_000), false, Some(comment), None)
-                .unwrap(),
+            OutActionSendMsg::simple_transfer(
+                &dest,
+                NanoAmount::new(100_000_000),
+                false,
+                Some(comment),
+                None,
+            )
+            .unwrap(),
         );
     }
 

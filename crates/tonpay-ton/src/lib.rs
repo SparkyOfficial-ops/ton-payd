@@ -17,7 +17,9 @@ pub mod transport;
 
 pub use adnl::{AdnlLiteClientTransport, AdnlLiteserverEndpoint, AdnlPacketFrame};
 pub use bits::{BitReader, BitWriter, MAX_CELL_BITS, MAX_CELL_REFS};
-pub use boc::{crc32c, deserialize_boc, deserialize_boc_base64, serialize_boc, serialize_boc_base64};
+pub use boc::{
+    crc32c, deserialize_boc, deserialize_boc_base64, serialize_boc, serialize_boc_base64,
+};
 pub use cell::{Cell, CellBuilder};
 pub use error::TonError;
 pub use failover::FailoverTonTransport;
