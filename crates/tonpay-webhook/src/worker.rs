@@ -68,8 +68,11 @@ impl WebhookWorker {
                             .await?;
                         report.moved_to_dlq += 1;
                     } else {
-                        let next_retry_at =
-                            compute_next_retry_at(Utc::now(), &self.config.backoff_schedule_sec, next_attempt);
+                        let next_retry_at = compute_next_retry_at(
+                            Utc::now(),
+                            &self.config.backoff_schedule_sec,
+                            next_attempt,
+                        );
                         warn!(
                             webhook_id = %item.id,
                             event = %item.event_type,

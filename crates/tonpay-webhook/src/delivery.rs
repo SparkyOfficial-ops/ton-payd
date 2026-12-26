@@ -50,7 +50,11 @@ impl WebhookDeliverer {
         } else {
             let text = resp.text().await.unwrap_or_default();
             let snippet: String = text.chars().take(200).collect();
-            Err(format!("HTTP {} from receiver: {}", status.as_u16(), snippet))
+            Err(format!(
+                "HTTP {} from receiver: {}",
+                status.as_u16(),
+                snippet
+            ))
         }
     }
 }

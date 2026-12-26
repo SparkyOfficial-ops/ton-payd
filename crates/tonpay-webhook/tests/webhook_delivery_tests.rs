@@ -53,7 +53,11 @@ async fn webhook_worker_delivers_signed_hmac_payload() {
         "invoice.paid"
     );
     assert_eq!(
-        req.headers.get(DELIVERY_ID_HEADER).unwrap().to_str().unwrap(),
+        req.headers
+            .get(DELIVERY_ID_HEADER)
+            .unwrap()
+            .to_str()
+            .unwrap(),
         "wh_delivery_1"
     );
     let sig = req.headers.get(SIGNATURE_HEADER).unwrap().to_str().unwrap();

@@ -11,7 +11,7 @@ fn default_backoff_schedule_spans_roughly_24_hours_across_10_attempts() {
     }
     let total_sec: u64 = schedule.iter().sum();
     // ~23h52m
-    assert!(total_sec >= 80_000 && total_sec <= 90_000);
+    assert!((80_000..=90_000).contains(&total_sec));
     assert_eq!(next_retry_delay_sec(&schedule, 1), 10);
     assert_eq!(next_retry_delay_sec(&schedule, 10), 43_200);
     assert_eq!(next_retry_delay_sec(&schedule, 99), 43_200);
