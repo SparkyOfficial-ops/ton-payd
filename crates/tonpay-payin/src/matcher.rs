@@ -138,11 +138,7 @@ impl InvoiceMatcher {
 
         let inserted = self
             .store
-            .record_incoming_payment_tx(
-                &incoming_record,
-                invoice_update.as_ref(),
-                webhook.as_ref(),
-            )
+            .record_incoming_payment_tx(&incoming_record, invoice_update.as_ref(), webhook.as_ref())
             .await?;
 
         if !inserted {

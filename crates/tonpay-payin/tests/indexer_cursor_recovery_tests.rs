@@ -65,7 +65,12 @@ async fn indexer_resumes_from_persisted_cursor_after_downtime_without_missing_or
     );
     indexer1.poll_once().await.unwrap();
     assert_eq!(
-        store.get_indexer_cursor(&merchant).await.unwrap().unwrap().last_lt,
+        store
+            .get_indexer_cursor(&merchant)
+            .await
+            .unwrap()
+            .unwrap()
+            .last_lt,
         1000
     );
 
@@ -101,15 +106,30 @@ async fn indexer_resumes_from_persisted_cursor_after_downtime_without_missing_or
     assert_eq!(stats.payments_applied, 1);
 
     assert_eq!(
-        store.get_invoice(&inv1.invoice.id).await.unwrap().unwrap().status,
+        store
+            .get_invoice(&inv1.invoice.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .status,
         InvoiceStatus::Paid
     );
     assert_eq!(
-        store.get_invoice(&inv2.invoice.id).await.unwrap().unwrap().status,
+        store
+            .get_invoice(&inv2.invoice.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .status,
         InvoiceStatus::Paid
     );
     assert_eq!(
-        store.get_indexer_cursor(&merchant).await.unwrap().unwrap().last_lt,
+        store
+            .get_indexer_cursor(&merchant)
+            .await
+            .unwrap()
+            .unwrap()
+            .last_lt,
         2000
     );
 }

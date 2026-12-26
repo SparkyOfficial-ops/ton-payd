@@ -135,9 +135,7 @@ impl PayInIndexer {
             .get_chain_time()
             .await
             .unwrap_or_else(|_| Utc::now().timestamp());
-        let lag = latest_utime
-            .map(|u| (chain_time - u).max(0))
-            .unwrap_or(0);
+        let lag = latest_utime.map(|u| (chain_time - u).max(0)).unwrap_or(0);
         stats.lag_seconds = lag;
         metrics::gauge!("tonpay_indexer_lag_seconds").set(lag as f64);
 

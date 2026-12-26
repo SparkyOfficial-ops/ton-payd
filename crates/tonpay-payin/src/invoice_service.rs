@@ -92,7 +92,10 @@ impl InvoiceService {
         Ok(Some(self.build_payment_payload(inv)?))
     }
 
-    pub fn build_payment_payload(&self, invoice: Invoice) -> Result<InvoicePaymentPayload, PayInError> {
+    pub fn build_payment_payload(
+        &self,
+        invoice: Invoice,
+    ) -> Result<InvoicePaymentPayload, PayInError> {
         let pay_address = invoice.merchant_address.to_non_bounceable();
         let comment = invoice.memo.clone();
         let ton_deeplink = build_ton_deeplink(

@@ -66,7 +66,11 @@ async fn invoice_partial_then_paid_and_duplicate_tx_replay_safe() {
 
     let stats1 = indexer.poll_once().await.unwrap();
     assert_eq!(stats1.payments_applied, 1);
-    let inv = store.get_invoice(&payload.invoice.id).await.unwrap().unwrap();
+    let inv = store
+        .get_invoice(&payload.invoice.id)
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(inv.status, InvoiceStatus::Partial);
     assert_eq!(inv.received_amount, NanoAmount::new(4_000_000_000));
 
@@ -92,7 +96,11 @@ async fn invoice_partial_then_paid_and_duplicate_tx_replay_safe() {
 
     let stats2 = indexer.poll_once().await.unwrap();
     assert_eq!(stats2.payments_applied, 1);
-    let inv = store.get_invoice(&payload.invoice.id).await.unwrap().unwrap();
+    let inv = store
+        .get_invoice(&payload.invoice.id)
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(inv.status, InvoiceStatus::Paid);
     assert_eq!(inv.received_amount, NanoAmount::new(10_000_000_000));
 
@@ -155,7 +163,12 @@ async fn invoice_overpaid_and_expiry_sweeper() {
     );
     indexer.poll_once().await.unwrap();
     assert_eq!(
-        store.get_invoice(&p_over.invoice.id).await.unwrap().unwrap().status,
+        store
+            .get_invoice(&p_over.invoice.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .status,
         InvoiceStatus::Overpaid
     );
 
@@ -176,11 +189,19 @@ async fn invoice_overpaid_and_expiry_sweeper() {
         Arc::clone(&store) as Arc<dyn Store>,
         cfg.default_webhook_url.clone(),
     );
-    let expired = sweeper.sweep_at(Utc::now() + Duration::seconds(120)).await.unwrap();
+    let expired = sweeper
+        .sweep_at(Utc::now() + Duration::seconds(120))
+        .await
+        .unwrap();
     assert_eq!(expired.len(), 1);
     assert_eq!(expired[0].id, p_exp.invoice.id);
     assert_eq!(
-        store.get_invoice(&p_exp.invoice.id).await.unwrap().unwrap().status,
+        store
+            .get_invoice(&p_exp.invoice.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .status,
         InvoiceStatus::Expired
     );
 }

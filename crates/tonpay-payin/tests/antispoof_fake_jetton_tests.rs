@@ -1,7 +1,9 @@
 use std::sync::Arc;
 
 use serde_json::json;
-use tonpay_domain::{Asset, CreateInvoiceInput, InvoiceStatus, JettonConfig, NanoAmount, TonAddress};
+use tonpay_domain::{
+    Asset, CreateInvoiceInput, InvoiceStatus, JettonConfig, NanoAmount, TonAddress,
+};
 use tonpay_payin::{InvoiceService, PayInConfig, PayInIndexer};
 use tonpay_store::{SqliteStore, Store};
 use tonpay_ton::{
@@ -97,7 +99,11 @@ async fn chaos_fake_usdt_jetton_spoof_is_rejected_while_authentic_usdt_succeeds(
     let s1 = indexer.poll_once().await.unwrap();
     assert_eq!(s1.spoofs_rejected, 1);
     assert_eq!(s1.payments_applied, 0);
-    let inv_after_attack = store.get_invoice(&payload.invoice.id).await.unwrap().unwrap();
+    let inv_after_attack = store
+        .get_invoice(&payload.invoice.id)
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(inv_after_attack.status, InvoiceStatus::Pending);
     assert_eq!(inv_after_attack.received_amount, NanoAmount::ZERO);
 
@@ -123,7 +129,12 @@ async fn chaos_fake_usdt_jetton_spoof_is_rejected_while_authentic_usdt_succeeds(
     let s2 = indexer.poll_once().await.unwrap();
     assert_eq!(s2.payments_applied, 0);
     assert_eq!(
-        store.get_invoice(&payload.invoice.id).await.unwrap().unwrap().status,
+        store
+            .get_invoice(&payload.invoice.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .status,
         InvoiceStatus::Pending
     );
 
@@ -150,7 +161,11 @@ async fn chaos_fake_usdt_jetton_spoof_is_rejected_while_authentic_usdt_succeeds(
     let s3 = indexer.poll_once().await.unwrap();
     assert_eq!(s3.spoofs_rejected, 0);
     assert_eq!(s3.payments_applied, 1);
-    let inv_paid = store.get_invoice(&payload.invoice.id).await.unwrap().unwrap();
+    let inv_paid = store
+        .get_invoice(&payload.invoice.id)
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(inv_paid.status, InvoiceStatus::Paid);
     assert_eq!(inv_paid.received_amount, NanoAmount::new(100_000_000));
 }

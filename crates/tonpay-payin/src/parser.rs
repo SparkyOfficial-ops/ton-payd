@@ -60,8 +60,7 @@ pub async fn parse_chain_transaction(
             if let Ok(Some(notif)) = parse_jetton_transfer_notification(&cell) {
                 // CRITICAL ANTI-SPOOFING CHECK:
                 // in_msg.source MUST equal expected_jetton_wallet(jetton_master, merchant_address)!
-                let Some(verified_master) =
-                    antispoof.verify_jetton_wallet_source(&source).await?
+                let Some(verified_master) = antispoof.verify_jetton_wallet_source(&source).await?
                 else {
                     return Ok(ParseOutcome::RejectedSpoofedJetton { source });
                 };
