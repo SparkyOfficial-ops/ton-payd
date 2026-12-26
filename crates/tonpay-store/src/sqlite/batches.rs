@@ -201,13 +201,11 @@ impl SqliteStore {
         .bind(&batch.id)
         .execute(&mut *tx)
         .await?;
-        sqlx::query(
-            "UPDATE payout_items SET status = 'SENT', updated_at = ?1 WHERE batch_id = ?2",
-        )
-        .bind(&now)
-        .bind(&batch.id)
-        .execute(&mut *tx)
-        .await?;
+        sqlx::query("UPDATE payout_items SET status = 'SENT', updated_at = ?1 WHERE batch_id = ?2")
+            .bind(&now)
+            .bind(&batch.id)
+            .execute(&mut *tx)
+            .await?;
         tx.commit().await?;
         Ok(())
     }
@@ -240,8 +238,13 @@ impl SqliteStore {
         .execute(&mut *tx)
         .await?;
 
-        release_slot_in_tx(&mut tx, &batch.wallet_address, batch.query_id, available_after_unix)
-            .await?;
+        release_slot_in_tx(
+            &mut tx,
+            &batch.wallet_address,
+            batch.query_id,
+            available_after_unix,
+        )
+        .await?;
 
         for wh in webhooks {
             insert_webhook_in_tx(&mut tx, wh).await?;
@@ -305,8 +308,13 @@ impl SqliteStore {
         .execute(&mut *tx)
         .await?;
 
-        release_slot_in_tx(&mut tx, &batch.wallet_address, batch.query_id, available_after_unix)
-            .await?;
+        release_slot_in_tx(
+            &mut tx,
+            &batch.wallet_address,
+            batch.query_id,
+            available_after_unix,
+        )
+        .await?;
 
         tx.commit().await?;
         Ok(())
@@ -380,8 +388,13 @@ impl SqliteStore {
         .execute(&mut *tx)
         .await?;
 
-        release_slot_in_tx(&mut tx, &batch.wallet_address, batch.query_id, available_after_unix)
-            .await?;
+        release_slot_in_tx(
+            &mut tx,
+            &batch.wallet_address,
+            batch.query_id,
+            available_after_unix,
+        )
+        .await?;
 
         for wh in webhooks {
             insert_webhook_in_tx(&mut tx, wh).await?;

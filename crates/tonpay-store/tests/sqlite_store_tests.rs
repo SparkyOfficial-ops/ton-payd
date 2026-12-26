@@ -86,7 +86,10 @@ async fn sqlite_wal_deduplicates_incoming_txs_and_commits_outbox_atomically() {
     assert_eq!(loaded.status, InvoiceStatus::Paid);
     assert_eq!(loaded.received_amount, NanoAmount::ONE_TON);
 
-    let due = store.fetch_due_webhooks(now + Duration::seconds(1), 10).await.unwrap();
+    let due = store
+        .fetch_due_webhooks(now + Duration::seconds(1), 10)
+        .await
+        .unwrap();
     assert_eq!(due.len(), 1);
     assert_eq!(due[0].id, "wh_01");
 }

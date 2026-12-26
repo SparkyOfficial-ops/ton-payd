@@ -36,9 +36,15 @@ pub trait Store: Send + Sync {
     // Pay-In: Invoices, incoming txs, indexer cursors, jetton wallet cache
     // -------------------------------------------------------------------------
 
-    async fn create_invoice_idempotent(&self, invoice: &Invoice) -> Result<(Invoice, bool), StoreError>;
+    async fn create_invoice_idempotent(
+        &self,
+        invoice: &Invoice,
+    ) -> Result<(Invoice, bool), StoreError>;
     async fn get_invoice(&self, id: &str) -> Result<Option<Invoice>, StoreError>;
-    async fn get_invoice_by_external_id(&self, external_id: &str) -> Result<Option<Invoice>, StoreError>;
+    async fn get_invoice_by_external_id(
+        &self,
+        external_id: &str,
+    ) -> Result<Option<Invoice>, StoreError>;
     async fn get_invoice_by_memo(&self, memo: &str) -> Result<Option<Invoice>, StoreError>;
     async fn list_invoices(&self, limit: u32, offset: u32) -> Result<Vec<Invoice>, StoreError>;
 
@@ -58,7 +64,10 @@ pub trait Store: Send + Sync {
         default_webhook_url: Option<&str>,
     ) -> Result<Vec<Invoice>, StoreError>;
 
-    async fn get_indexer_cursor(&self, account: &TonAddress) -> Result<Option<IndexerCursor>, StoreError>;
+    async fn get_indexer_cursor(
+        &self,
+        account: &TonAddress,
+    ) -> Result<Option<IndexerCursor>, StoreError>;
     async fn upsert_indexer_cursor(&self, cursor: &IndexerCursor) -> Result<(), StoreError>;
 
     async fn get_cached_jetton_wallet(
@@ -66,7 +75,10 @@ pub trait Store: Send + Sync {
         master: &TonAddress,
         owner: &TonAddress,
     ) -> Result<Option<TonAddress>, StoreError>;
-    async fn put_cached_jetton_wallet(&self, entry: &JettonWalletCacheEntry) -> Result<(), StoreError>;
+    async fn put_cached_jetton_wallet(
+        &self,
+        entry: &JettonWalletCacheEntry,
+    ) -> Result<(), StoreError>;
 
     // -------------------------------------------------------------------------
     // Pay-Out: Queue, approvals, policy spend aggregation
@@ -163,7 +175,10 @@ pub trait Store: Send + Sync {
         limit: u32,
         offset: u32,
     ) -> Result<Vec<PayoutBatch>, StoreError>;
-    async fn list_active_batches(&self, wallet: &TonAddress) -> Result<Vec<PayoutBatch>, StoreError>;
+    async fn list_active_batches(
+        &self,
+        wallet: &TonAddress,
+    ) -> Result<Vec<PayoutBatch>, StoreError>;
     async fn count_batches_by_state(&self) -> Result<Vec<(BatchState, u64)>, StoreError>;
 
     async fn allocate_single_slot(

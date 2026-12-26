@@ -36,12 +36,8 @@ pub(crate) fn pg_row_to_payout(row: &sqlx::postgres::PgRow) -> Result<PayoutItem
         amount: NanoAmount::from_str(&amount_str)?,
         comment: row.try_get("comment")?,
         bounce: row.try_get("bounce")?,
-        attach_ton: attach_str
-            .map(|s| NanoAmount::from_str(&s))
-            .transpose()?,
-        forward_ton_amount: fwd_str
-            .map(|s| NanoAmount::from_str(&s))
-            .transpose()?,
+        attach_ton: attach_str.map(|s| NanoAmount::from_str(&s)).transpose()?,
+        forward_ton_amount: fwd_str.map(|s| NanoAmount::from_str(&s)).transpose()?,
         status: PayoutStatus::from_str(&status_str)?,
         error_reason: row.try_get("error_reason")?,
         webhook_url: row.try_get("webhook_url")?,

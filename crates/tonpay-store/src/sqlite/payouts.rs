@@ -30,12 +30,8 @@ pub(crate) fn row_to_payout(row: &sqlx::sqlite::SqliteRow) -> Result<PayoutItem,
         amount: NanoAmount::from_str(&amount_str)?,
         comment: row.try_get("comment")?,
         bounce: bounce_int != 0,
-        attach_ton: attach_str
-            .map(|s| NanoAmount::from_str(&s))
-            .transpose()?,
-        forward_ton_amount: fwd_str
-            .map(|s| NanoAmount::from_str(&s))
-            .transpose()?,
+        attach_ton: attach_str.map(|s| NanoAmount::from_str(&s)).transpose()?,
+        forward_ton_amount: fwd_str.map(|s| NanoAmount::from_str(&s)).transpose()?,
         status: PayoutStatus::from_str(&status_str)?,
         error_reason: row.try_get("error_reason")?,
         webhook_url: row.try_get("webhook_url")?,
@@ -92,7 +88,10 @@ impl SqliteStore {
         Ok(EnqueuePayoutResult::Created(item.clone()))
     }
 
-    pub(crate) async fn sqlite_get_payout(&self, id: &str) -> Result<Option<PayoutItem>, StoreError> {
+    pub(crate) async fn sqlite_get_payout(
+        &self,
+        id: &str,
+    ) -> Result<Option<PayoutItem>, StoreError> {
         let row = sqlx::query("SELECT * FROM payout_items WHERE id = ?1")
             .bind(id)
             .fetch_optional(&self.pool)
@@ -134,12 +133,11 @@ impl SqliteStore {
         &self,
         batch_id: &str,
     ) -> Result<Vec<PayoutItem>, StoreError> {
-        let rows = sqlx::query(
-            "SELECT * FROM payout_items WHERE batch_id = ?1 ORDER BY created_at ASC",
-        )
-        .bind(batch_id)
-        .fetch_all(&self.pool)
-        .await?;
+        let rows =
+            sqlx::query("SELECT * FROM payout_items WHERE batch_id = ?1 ORDER BY created_at ASC")
+                .bind(batch_id)
+                .fetch_all(&self.pool)
+                .await?;
         rows.iter().map(row_to_payout).collect()
     }
 

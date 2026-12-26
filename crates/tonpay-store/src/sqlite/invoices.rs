@@ -121,13 +121,12 @@ impl SqliteStore {
         limit: u32,
         offset: u32,
     ) -> Result<Vec<Invoice>, StoreError> {
-        let rows = sqlx::query(
-            "SELECT * FROM invoices ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
-        )
-        .bind(i64::from(limit))
-        .bind(i64::from(offset))
-        .fetch_all(&self.pool)
-        .await?;
+        let rows =
+            sqlx::query("SELECT * FROM invoices ORDER BY created_at DESC LIMIT ?1 OFFSET ?2")
+                .bind(i64::from(limit))
+                .bind(i64::from(offset))
+                .fetch_all(&self.pool)
+                .await?;
         rows.iter().map(row_to_invoice).collect()
     }
 

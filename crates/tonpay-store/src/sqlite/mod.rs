@@ -72,7 +72,9 @@ impl SqliteStore {
     }
 
     async fn run_migrations(&self) -> Result<(), StoreError> {
-        sqlx::raw_sql(SQLITE_MIGRATION_0001).execute(&self.pool).await?;
+        sqlx::raw_sql(SQLITE_MIGRATION_0001)
+            .execute(&self.pool)
+            .await?;
         Ok(())
     }
 }
@@ -241,7 +243,8 @@ impl Store for SqliteStore {
         batch_id: &str,
         reason: &str,
     ) -> Result<(), StoreError> {
-        self.sqlite_mark_batch_expired_checking(batch_id, reason).await
+        self.sqlite_mark_batch_expired_checking(batch_id, reason)
+            .await
     }
 
     async fn mark_batch_safe_to_repack(

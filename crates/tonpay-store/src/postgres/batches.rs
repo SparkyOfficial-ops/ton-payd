@@ -221,8 +221,13 @@ impl PostgresStore {
         .execute(&mut *tx)
         .await?;
 
-        pg_release_slot_in_tx(&mut tx, &batch.wallet_address, batch.query_id, available_after_unix)
-            .await?;
+        pg_release_slot_in_tx(
+            &mut tx,
+            &batch.wallet_address,
+            batch.query_id,
+            available_after_unix,
+        )
+        .await?;
         for wh in webhooks {
             pg_insert_webhook_in_tx(&mut tx, wh).await?;
         }
@@ -283,8 +288,13 @@ impl PostgresStore {
         .execute(&mut *tx)
         .await?;
 
-        pg_release_slot_in_tx(&mut tx, &batch.wallet_address, batch.query_id, available_after_unix)
-            .await?;
+        pg_release_slot_in_tx(
+            &mut tx,
+            &batch.wallet_address,
+            batch.query_id,
+            available_after_unix,
+        )
+        .await?;
         tx.commit().await?;
         Ok(())
     }
@@ -358,8 +368,13 @@ impl PostgresStore {
         .execute(&mut *tx)
         .await?;
 
-        pg_release_slot_in_tx(&mut tx, &batch.wallet_address, batch.query_id, available_after_unix)
-            .await?;
+        pg_release_slot_in_tx(
+            &mut tx,
+            &batch.wallet_address,
+            batch.query_id,
+            available_after_unix,
+        )
+        .await?;
         for wh in webhooks {
             pg_insert_webhook_in_tx(&mut tx, wh).await?;
         }

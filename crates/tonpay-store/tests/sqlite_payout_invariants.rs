@@ -53,17 +53,26 @@ async fn slot_allocator_respects_cooldown_before_reuse() {
     let store = SqliteStore::in_memory().await.unwrap();
     let wallet = TonAddress::new(0, [0x99; 32]);
 
-    let s0 = store.allocate_single_slot(&wallet, "b0", 1000).await.unwrap();
+    let s0 = store
+        .allocate_single_slot(&wallet, "b0", 1000)
+        .await
+        .unwrap();
     assert_eq!(s0, QueryId23::new(0, 0).unwrap());
 
     // Release with cooldown until t = 1360
     store.release_slot(&wallet, s0, 1360).await.unwrap();
 
     // At t = 1359, s0 is still cooling down -> must allocate fresh slot (0, 1)
-    let s1 = store.allocate_single_slot(&wallet, "b1", 1359).await.unwrap();
+    let s1 = store
+        .allocate_single_slot(&wallet, "b1", 1359)
+        .await
+        .unwrap();
     assert_eq!(s1, QueryId23::new(0, 1).unwrap());
 
     // At t = 1360, s0 cooldown expired -> must reuse s0!
-    let s2 = store.allocate_single_slot(&wallet, "b2", 1360).await.unwrap();
+    let s2 = store
+        .allocate_single_slot(&wallet, "b2", 1360)
+        .await
+        .unwrap();
     assert_eq!(s2, s0);
 }
