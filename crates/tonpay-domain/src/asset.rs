@@ -57,7 +57,9 @@ impl FromStr for Asset {
             .or_else(|| trimmed.strip_prefix("jetton:"))
             .unwrap_or(trimmed);
         let master = TonAddress::parse(addr_part).map_err(|_| {
-            DomainError::InvalidAsset(format!("expected 'TON' or Jetton master address, got '{s}'"))
+            DomainError::InvalidAsset(format!(
+                "expected 'TON' or Jetton master address, got '{s}'"
+            ))
         })?;
         Ok(Self::Jetton { master })
     }

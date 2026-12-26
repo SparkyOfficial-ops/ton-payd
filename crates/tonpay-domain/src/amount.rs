@@ -104,7 +104,9 @@ impl NanoAmount {
                 DomainError::InvalidAmount(format!("invalid integer part in '{input}'"))
             })?
         };
-        let scale = 10u128.checked_pow(decimals).ok_or(DomainError::AmountOverflow)?;
+        let scale = 10u128
+            .checked_pow(decimals)
+            .ok_or(DomainError::AmountOverflow)?;
         let mut total = whole
             .checked_mul(scale)
             .ok_or(DomainError::AmountOverflow)?;

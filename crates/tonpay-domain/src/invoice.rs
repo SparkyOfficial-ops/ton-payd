@@ -82,7 +82,11 @@ impl Invoice {
     }
 
     /// Evaluates new status after crediting `new_received`, given tolerance in base units.
-    pub fn evaluate_status(&self, new_received: NanoAmount, tolerance: NanoAmount) -> InvoiceStatus {
+    pub fn evaluate_status(
+        &self,
+        new_received: NanoAmount,
+        tolerance: NanoAmount,
+    ) -> InvoiceStatus {
         let min_paid = self.expected_amount.saturating_sub(tolerance);
         let max_paid = self
             .expected_amount
