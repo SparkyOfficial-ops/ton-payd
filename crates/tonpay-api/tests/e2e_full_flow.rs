@@ -4,12 +4,17 @@ use axum::body::{to_bytes, Body};
 use axum::http::{Request, StatusCode};
 use serde_json::{json, Value};
 use tonpay_api::{build_router, init_prometheus_recorder, AppState};
-use tonpay_crypto::{verify_webhook_signature, ApiScope, HashedApiKey, InMemorySigner, PayoutSigner, SIGNATURE_HEADER};
+use tonpay_crypto::{
+    verify_webhook_signature, ApiScope, HashedApiKey, InMemorySigner, PayoutSigner,
+    SIGNATURE_HEADER,
+};
 use tonpay_domain::{NanoAmount, TonAddress};
 use tonpay_payin::{InvoiceService, PayInConfig, PayInIndexer};
 use tonpay_payout::{HighloadGuardEngine, PayoutConfig};
 use tonpay_store::{SqliteStore, Store};
-use tonpay_ton::{AccountStatus, ChainIncomingMessage, ChainTransaction, FakeTonTransport, TonTransport};
+use tonpay_ton::{
+    AccountStatus, ChainIncomingMessage, ChainTransaction, FakeTonTransport, TonTransport,
+};
 use tonpay_webhook::{WebhookConfig, WebhookWorker};
 use tower::ServiceExt;
 use wiremock::matchers::{method, path};
@@ -30,7 +35,11 @@ async fn e2e_payin_invoice_to_signed_webhook_and_payout_batch_confirmation() {
     let merchant = TonAddress::new(0, [0x0a; 32]);
     let payout_wallet = TonAddress::new(0, [0x0b; 32]);
     let user = TonAddress::new(0, [0x0c; 32]);
-    fake.set_account(payout_wallet, NanoAmount::new(100_000_000_000), AccountStatus::Active);
+    fake.set_account(
+        payout_wallet,
+        NanoAmount::new(100_000_000_000),
+        AccountStatus::Active,
+    );
 
     let mut payin_cfg = PayInConfig::new(merchant);
     payin_cfg.default_webhook_url = Some(format!("{}/events", hook_server.uri()));
@@ -91,7 +100,8 @@ async fn e2e_payin_invoice_to_signed_webhook_and_payout_batch_confirmation() {
         .await
         .unwrap();
     assert_eq!(r.status(), StatusCode::CREATED);
-    let inv_resp: Value = serde_json::from_slice(&to_bytes(r.into_body(), usize::MAX).await.unwrap()).unwrap();
+    let inv_resp: Value =
+        serde_json::from_slice(&to_bytes(r.into_body(), usize::MAX).await.unwrap()).unwrap();
     let memo = inv_resp["comment"].as_str().unwrap().to_string();
 
     // 2. User pays on-chain -> PayInIndexer reconciles -> emits invoice.paid

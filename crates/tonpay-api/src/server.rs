@@ -31,7 +31,10 @@ pub fn build_router(state: AppState) -> Router {
             post(invoices::create_invoice).get(invoices::list_invoices),
         )
         .route("/api/v1/invoices/{id}", get(invoices::get_invoice))
-        .route("/api/v1/invoices/{id}/qr.svg", get(invoices::get_invoice_qr))
+        .route(
+            "/api/v1/invoices/{id}/qr.svg",
+            get(invoices::get_invoice_qr),
+        )
         // Pay-Out Queue & Approvals API
         .route(
             "/api/v1/payouts",

@@ -62,12 +62,13 @@ async fn create_fetch_qr_and_public_checkout_invoice_endpoints() {
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::CREATED);
-    let created: Value = serde_json::from_slice(
-        &to_bytes(resp.into_body(), usize::MAX).await.unwrap(),
-    )
-    .unwrap();
+    let created: Value =
+        serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
     let inv_id = created["invoice"]["id"].as_str().unwrap().to_string();
-    assert!(created["ton_deeplink"].as_str().unwrap().contains("jetton="));
+    assert!(created["ton_deeplink"]
+        .as_str()
+        .unwrap()
+        .contains("jetton="));
     assert!(created["qr_svg"].as_str().unwrap().contains("<svg"));
 
     // Idempotent repeat -> 200 OK with same invoice ID

@@ -39,11 +39,7 @@ pub async fn list_batches(
     Query(q): Query<BatchListQuery>,
 ) -> Result<Json<Vec<BatchDto>>, ApiError> {
     authorize_request(&headers, &state.api_keys, &ApiScope::PayoutsRead)?;
-    let st = q
-        .state
-        .as_deref()
-        .map(BatchState::from_str)
-        .transpose()?;
+    let st = q.state.as_deref().map(BatchState::from_str).transpose()?;
     let batches = state
         .store
         .list_batches(st, q.limit.min(200), q.offset)
@@ -107,7 +103,9 @@ pub async fn resolve_batch(
             "invalid resolution: expected 'mark_confirmed', 'safe_repack', or 'mark_failed'",
         )
     })?;
-    let updated = engine.resolve_manual_review(&id, resolution, &req.note).await?;
+    let updated = engine
+        .resolve_manual_review(&id, resolution, &req.note)
+        .await?;
     Ok(Json(updated.into()))
 }
 

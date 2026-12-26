@@ -17,7 +17,11 @@ async fn payout_api_handles_idempotency_409_approval_and_drain() {
     let fake = Arc::new(FakeTonTransport::new(1_780_000_000));
     let wallet = TonAddress::new(0, [0x77; 32]);
     let recipient = TonAddress::new(0, [0x88; 32]);
-    fake.set_account(wallet, NanoAmount::new(200_000_000_000), AccountStatus::Active);
+    fake.set_account(
+        wallet,
+        NanoAmount::new(200_000_000_000),
+        AccountStatus::Active,
+    );
 
     let mut policy = PolicyConfig::permissive();
     policy
@@ -69,7 +73,8 @@ async fn payout_api_handles_idempotency_409_approval_and_drain() {
         .await
         .unwrap();
     assert_eq!(r1.status(), StatusCode::CREATED);
-    let po: Value = serde_json::from_slice(&to_bytes(r1.into_body(), usize::MAX).await.unwrap()).unwrap();
+    let po: Value =
+        serde_json::from_slice(&to_bytes(r1.into_body(), usize::MAX).await.unwrap()).unwrap();
     assert_eq!(po["status"], "PENDING_APPROVAL");
     let po_id = po["id"].as_str().unwrap().to_string();
 

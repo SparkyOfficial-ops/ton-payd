@@ -22,5 +22,8 @@ pub async fn readyz(State(state): State<AppState>) -> impl IntoResponse {
 
 pub async fn prometheus_metrics(State(state): State<AppState>) -> impl IntoResponse {
     let body = state.prometheus.render();
-    ([(CONTENT_TYPE, "text/plain; version=0.0.4; charset=utf-8")], body)
+    (
+        [(CONTENT_TYPE, "text/plain; version=0.0.4; charset=utf-8")],
+        body,
+    )
 }

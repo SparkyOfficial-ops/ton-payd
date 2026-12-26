@@ -140,7 +140,10 @@ pub async fn get_invoice_qr(
         .get_invoice_payload(&id)
         .await?
         .ok_or_else(|| ApiError::not_found(format!("invoice {id} not found")))?;
-    Ok(([(CONTENT_TYPE, "image/svg+xml; charset=utf-8")], payload.qr_svg))
+    Ok((
+        [(CONTENT_TYPE, "image/svg+xml; charset=utf-8")],
+        payload.qr_svg,
+    ))
 }
 
 /// Public read-only endpoint backing the Hosted Checkout page (`/pay/{id}`).

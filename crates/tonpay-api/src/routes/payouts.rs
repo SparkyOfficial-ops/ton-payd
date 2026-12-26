@@ -45,10 +45,9 @@ pub async fn create_payout(
     Json(req): Json<CreatePayoutDto>,
 ) -> Result<impl IntoResponse, ApiError> {
     authorize_request(&headers, &state.api_keys, &ApiScope::PayoutsWrite)?;
-    let engine = state
-        .payout_engine
-        .as_ref()
-        .ok_or_else(|| ApiError::service_unavailable("Pay-Out engine is not enabled (zero-trust Pay-In-only mode)"))?;
+    let engine = state.payout_engine.as_ref().ok_or_else(|| {
+        ApiError::service_unavailable("Pay-Out engine is not enabled (zero-trust Pay-In-only mode)")
+    })?;
 
     let recipient = TonAddress::parse(&req.recipient)?;
     let asset = Asset::from_str(&req.asset)?;

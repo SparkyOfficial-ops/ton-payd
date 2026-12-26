@@ -48,12 +48,21 @@ async fn openapi_json_swagger_metrics_and_embedded_ui_pages_serve_cleanly() {
     metrics::gauge!("tonpay_manual_review_batches").set(0.0);
     let metrics_resp = app
         .clone()
-        .oneshot(Request::builder().uri("/metrics").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/metrics")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(metrics_resp.status(), StatusCode::OK);
-    let m_text = String::from_utf8_lossy(&to_bytes(metrics_resp.into_body(), usize::MAX).await.unwrap())
-        .into_owned();
+    let m_text = String::from_utf8_lossy(
+        &to_bytes(metrics_resp.into_body(), usize::MAX)
+            .await
+            .unwrap(),
+    )
+    .into_owned();
     assert!(m_text.contains("tonpay_manual_review_batches"));
 
     // Embedded Hosted Checkout HTML

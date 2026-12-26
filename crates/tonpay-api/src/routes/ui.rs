@@ -35,7 +35,11 @@ pub async fn embedded_asset(Path(path): Path<String>) -> Response {
     match WebAssets::get(clean) {
         Some(file) => {
             let mime = mime_guess::from_path(clean).first_or_octet_stream();
-            ([(CONTENT_TYPE, mime.as_ref().to_string())], file.data.into_owned()).into_response()
+            (
+                [(CONTENT_TYPE, mime.as_ref().to_string())],
+                file.data.into_owned(),
+            )
+                .into_response()
         }
         None => (StatusCode::NOT_FOUND, "asset not found").into_response(),
     }

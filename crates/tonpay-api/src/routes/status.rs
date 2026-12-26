@@ -55,7 +55,11 @@ pub async fn get_status(
         if let Ok(acc) = state.transport.get_account_state(&addr).await {
             wallet_balance_nano = Some(acc.balance.as_u128().to_string());
         }
-        if let Ok(ratio) = engine.allocator().utilization_ratio(Utc::now().timestamp()).await {
+        if let Ok(ratio) = engine
+            .allocator()
+            .utilization_ratio(Utc::now().timestamp())
+            .await
+        {
             slot_utilization_ratio = Some(ratio);
         }
     }
