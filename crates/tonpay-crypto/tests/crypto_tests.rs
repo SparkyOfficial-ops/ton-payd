@@ -50,7 +50,8 @@ fn webhook_hmac_signature_verifies_and_rejects_tampering_or_replay() {
 
 #[test]
 fn api_key_scopes_enforce_least_privilege() {
-    let inv_key = HashedApiKey::from_plaintext("merchant", "sk_live_inv_123", vec![ApiScope::InvoicesAll]);
+    let inv_key =
+        HashedApiKey::from_plaintext("merchant", "sk_live_inv_123", vec![ApiScope::InvoicesAll]);
     assert!(inv_key.matches_token("sk_live_inv_123"));
     assert!(!inv_key.matches_token("sk_live_inv_124"));
     assert!(inv_key.has_scope(&ApiScope::InvoicesRead));

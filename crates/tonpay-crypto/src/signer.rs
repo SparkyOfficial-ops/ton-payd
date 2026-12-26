@@ -79,8 +79,8 @@ pub fn verify_ed25519_hash(
     message_hash: &[u8; 32],
     signature: &[u8; 64],
 ) -> Result<(), CryptoError> {
-    let vk = VerifyingKey::from_bytes(public_key)
-        .map_err(|e| CryptoError::InvalidKey(e.to_string()))?;
+    let vk =
+        VerifyingKey::from_bytes(public_key).map_err(|e| CryptoError::InvalidKey(e.to_string()))?;
     let sig = ed25519_dalek::Signature::from_bytes(signature);
     vk.verify(message_hash, &sig)
         .map_err(|_| CryptoError::InvalidSignature("ed25519 verification failed".into()))

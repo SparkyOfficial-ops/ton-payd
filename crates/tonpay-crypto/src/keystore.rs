@@ -74,7 +74,10 @@ impl EncryptedKeystore {
 
         let seed_box = signer.export_seed_copy();
         let ciphertext = cipher
-            .encrypt(Nonce::from_slice(&nonce_bytes), seed_box.expose_secret().as_slice())
+            .encrypt(
+                Nonce::from_slice(&nonce_bytes),
+                seed_box.expose_secret().as_slice(),
+            )
             .map_err(|e| CryptoError::Encryption(e.to_string()))?;
         derived_key.zeroize();
 
@@ -112,8 +115,8 @@ impl EncryptedKeystore {
         }
 
         let mut derived_key = derive_key(passphrase.as_bytes(), &salt, &self.kdf_params)?;
-        let cipher = Aes256Gcm::new_from_slice(&derived_key)
-            .map_err(|_| CryptoError::Decryption)?;
+        let cipher =
+            Aes256Gcm::new_from_slice(&derived_key).map_err(|_| CryptoError::Decryption)?;
         let mut plaintext = cipher
             .decrypt(Nonce::from_slice(&nonce_bytes), ciphertext.as_slice())
             .map_err(|_| CryptoError::Decryption)?;
@@ -162,11 +165,7 @@ impl EncryptedKeystore {
     }
 }
 
-fn derive_key(
-    passphrase: &[u8],
-    salt: &[u8],
-    params: &KdfParams,
-) -> Result<[u8; 32], CryptoError> {
+fn derive_key(passphrase: &[u8], salt: &[u8], params: &KdfParams) -> Result<[u8; 32], CryptoError> {
     let argon_params = Params::new(params.m_cost_kib, params.t_cost, params.p_cost, Some(32))
         .map_err(|e| CryptoError::Kdf(e.to_string()))?;
     let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, argon_params);

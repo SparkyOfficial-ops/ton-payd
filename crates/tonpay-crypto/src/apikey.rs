@@ -62,7 +62,11 @@ pub struct HashedApiKey {
 }
 
 impl HashedApiKey {
-    pub fn from_plaintext(name: impl Into<String>, plaintext_key: &str, scopes: Vec<ApiScope>) -> Self {
+    pub fn from_plaintext(
+        name: impl Into<String>,
+        plaintext_key: &str,
+        scopes: Vec<ApiScope>,
+    ) -> Self {
         Self {
             name: name.into(),
             key_hash: sha256_bytes(plaintext_key.as_bytes()),

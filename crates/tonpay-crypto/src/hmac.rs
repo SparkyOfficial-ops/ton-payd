@@ -47,8 +47,7 @@ pub fn verify_webhook_signature(
     let expected_bytes = expected_hex.as_bytes();
     let actual_bytes = v1.as_bytes();
 
-    if expected_bytes.len() != actual_bytes.len()
-        || !bool::from(expected_bytes.ct_eq(actual_bytes))
+    if expected_bytes.len() != actual_bytes.len() || !bool::from(expected_bytes.ct_eq(actual_bytes))
     {
         return Err(CryptoError::InvalidSignature("HMAC mismatch".into()));
     }
