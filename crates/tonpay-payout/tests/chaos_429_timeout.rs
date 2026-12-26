@@ -21,7 +21,11 @@ async fn chaos_429_and_post_expiry_ambiguity_escalates_to_manual_review() {
     let transport = Arc::new(FakeTonTransport::new(1_780_000_000));
     let signer = Arc::new(InMemorySigner::generate());
     let wallet = TonAddress::new(0, [0xcc; 32]);
-    transport.set_account(wallet, NanoAmount::new(50_000_000_000), AccountStatus::Active);
+    transport.set_account(
+        wallet,
+        NanoAmount::new(50_000_000_000),
+        AccountStatus::Active,
+    );
 
     transport.push_send_fault(SendFault::RateLimited429);
 
@@ -145,7 +149,11 @@ async fn expired_batch_with_verified_not_processed_repacks_safely() {
     let transport = Arc::new(FakeTonTransport::new(1_780_000_000));
     let signer = Arc::new(InMemorySigner::generate());
     let wallet = TonAddress::new(0, [0xee; 32]);
-    transport.set_account(wallet, NanoAmount::new(50_000_000_000), AccountStatus::Active);
+    transport.set_account(
+        wallet,
+        NanoAmount::new(50_000_000_000),
+        AccountStatus::Active,
+    );
     transport.push_send_fault(SendFault::DropBeforeChainTimeout);
 
     let mut cfg = PayoutConfig::new(wallet);

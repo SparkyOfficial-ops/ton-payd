@@ -16,9 +16,18 @@ async fn jetton_payout_checks_balance_caches_wallet_and_confirms() {
     let usdt_master = TonAddress::new(0, [0x51; 32]);
     let hl_usdt_wallet = TonAddress::new(0, [0x61; 32]);
 
-    transport.set_account(wallet, NanoAmount::new(10_000_000_000), AccountStatus::Active);
+    transport.set_account(
+        wallet,
+        NanoAmount::new(10_000_000_000),
+        AccountStatus::Active,
+    );
     // Start with insufficient USDT balance (5 USDT)
-    transport.set_jetton_wallet(usdt_master, wallet, hl_usdt_wallet, NanoAmount::new(5_000_000));
+    transport.set_jetton_wallet(
+        usdt_master,
+        wallet,
+        hl_usdt_wallet,
+        NanoAmount::new(5_000_000),
+    );
 
     let engine = HighloadGuardEngine::new(
         PayoutConfig::new(wallet),

@@ -18,7 +18,11 @@ async fn chaos_crash_right_after_send_boc_never_double_spends() {
     let transport = Arc::new(FakeTonTransport::new(1_780_000_000));
     let signer = Arc::new(InMemorySigner::generate());
     let wallet = TonAddress::new(0, [0xaa; 32]);
-    transport.set_account(wallet, NanoAmount::new(100_000_000_000), AccountStatus::Active);
+    transport.set_account(
+        wallet,
+        NanoAmount::new(100_000_000_000),
+        AccountStatus::Active,
+    );
 
     // Inject fault: chain EXECUTES the BoC, then network drops with timeout!
     transport.push_send_fault(SendFault::AcceptOnChainThenTimeout);

@@ -15,7 +15,11 @@ async fn policy_guard_enforces_limits_blacklist_and_manual_approval_workflow() {
     let wallet = TonAddress::new(0, [0x01; 32]);
     let blocked = TonAddress::new(0, [0xde; 32]);
     let good = TonAddress::new(0, [0x02; 32]);
-    transport.set_account(wallet, NanoAmount::new(500_000_000_000), AccountStatus::Active);
+    transport.set_account(
+        wallet,
+        NanoAmount::new(500_000_000_000),
+        AccountStatus::Active,
+    );
 
     let mut policy = PolicyConfig::permissive();
     policy.address_blacklist.insert(blocked);

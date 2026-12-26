@@ -51,7 +51,9 @@ impl BatchTracker {
             Ok(t) => t,
             Err(e) => {
                 warn!(batch_id = %batch.id, error = %e, "failed to read chain time during tracking");
-                return self.handle_check_error(batch, Utc::now().timestamp(), &e.to_string()).await;
+                return self
+                    .handle_check_error(batch, Utc::now().timestamp(), &e.to_string())
+                    .await;
             }
         };
 
@@ -78,7 +80,7 @@ impl BatchTracker {
                     .mark_batch_confirmed(&batch.id, available_after, &webhooks)
                     .await?;
                 self.expiry_error_counts.lock().unwrap().remove(&batch.id);
-                return Ok(BatchState::Confirmed);
+                Ok(BatchState::Confirmed)
             }
             Ok(false) => {
                 let expiry_deadline = batch.expiry_unix() + self.config.expiry_check_grace_sec;
@@ -115,7 +117,7 @@ impl BatchTracker {
                             .mark_batch_confirmed(&batch.id, available_after, &webhooks)
                             .await?;
                         self.expiry_error_counts.lock().unwrap().remove(&batch.id);
-                        return Ok(BatchState::Confirmed);
+                        Ok(BatchState::Confirmed)
                     }
                     Ok(false) => {
                         info!(
@@ -134,19 +136,17 @@ impl BatchTracker {
                             )
                             .await?;
                         self.expiry_error_counts.lock().unwrap().remove(&batch.id);
-                        return Ok(BatchState::ExpiredSafeToRepack);
+                        Ok(BatchState::ExpiredSafeToRepack)
                     }
                     Err(e) => {
-                        return self
-                            .handle_check_error(batch, chain_time, &e.to_string())
-                            .await;
+                        self.handle_check_error(batch, chain_time, &e.to_string())
+                            .await
                     }
                 }
             }
             Err(e) => {
-                return self
-                    .handle_check_error(batch, chain_time, &e.to_string())
-                    .await;
+                self.handle_check_error(batch, chain_time, &e.to_string())
+                    .await
             }
         }
     }

@@ -5,10 +5,14 @@ pub enum PayoutError {
     #[error("idempotency key conflict: parameters differ from existing payout")]
     IdempotencyConflict,
 
-    #[error("insufficient TON balance: required {required} nanoTON, available {available} nanoTON")]
+    #[error(
+        "insufficient TON balance: required {required} nanoTON, available {available} nanoTON"
+    )]
     InsufficientTonBalance { required: u128, available: u128 },
 
-    #[error("insufficient Jetton balance for {master}: required {required}, available {available}")]
+    #[error(
+        "insufficient Jetton balance for {master}: required {required}, available {available}"
+    )]
     InsufficientJettonBalance {
         master: String,
         required: u128,

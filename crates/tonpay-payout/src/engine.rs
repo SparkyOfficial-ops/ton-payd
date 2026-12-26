@@ -208,7 +208,11 @@ impl HighloadGuardEngine {
     ) -> Result<Option<PayoutBatch>, PayoutError> {
         let queued = self
             .store
-            .list_payouts(Some(PayoutStatus::Queued), self.config.max_batch_size as u32, 0)
+            .list_payouts(
+                Some(PayoutStatus::Queued),
+                self.config.max_batch_size as u32,
+                0,
+            )
             .await?;
 
         let reason = {

@@ -14,7 +14,11 @@ async fn engine_packs_300_payouts_into_single_recursive_highload_batch() {
     let signer = Arc::new(InMemorySigner::generate());
     let wallet = TonAddress::new(0, [0x88; 32]);
     // 100 TON balance (plenty for 300 * 0.05 TON + gas)
-    transport.set_account(wallet, NanoAmount::new(100_000_000_000), AccountStatus::Active);
+    transport.set_account(
+        wallet,
+        NanoAmount::new(100_000_000_000),
+        AccountStatus::Active,
+    );
 
     let mut cfg = PayoutConfig::new(wallet);
     cfg.max_batch_size = 500;

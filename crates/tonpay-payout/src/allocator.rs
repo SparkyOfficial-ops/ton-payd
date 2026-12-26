@@ -44,7 +44,11 @@ impl QueryIdAllocator {
         Ok(qid)
     }
 
-    pub async fn release(&self, query_id: QueryId23, released_at_unix: i64) -> Result<(), PayoutError> {
+    pub async fn release(
+        &self,
+        query_id: QueryId23,
+        released_at_unix: i64,
+    ) -> Result<(), PayoutError> {
         let available_after = self.available_after(released_at_unix);
         self.store
             .release_slot(&self.wallet_address, query_id, available_after)
@@ -53,9 +57,7 @@ impl QueryIdAllocator {
     }
 
     pub fn available_after(&self, released_at_unix: i64) -> i64 {
-        released_at_unix
-            + i64::from(self.wallet_timeout_sec)
-            + i64::from(self.safety_margin_sec)
+        released_at_unix + i64::from(self.wallet_timeout_sec) + i64::from(self.safety_margin_sec)
     }
 
     /// Computes `[0.0..=1.0]` ratio of currently occupied or cooling-down slots out of 8,380,416.

@@ -66,14 +66,20 @@ impl ManualReviewService {
                 self.store
                     .mark_batch_confirmed(batch_id, available_after, &webhooks)
                     .await?;
-                info!(batch_id, operator_note, "MANUAL_REVIEW resolved as CONFIRMED");
+                info!(
+                    batch_id,
+                    operator_note, "MANUAL_REVIEW resolved as CONFIRMED"
+                );
             }
             ManualReviewResolution::SafeRepack => {
                 let reason = format!("operator manual resolve (safe_repack): {operator_note}");
                 self.store
                     .mark_batch_safe_to_repack(batch_id, available_after, &reason)
                     .await?;
-                info!(batch_id, operator_note, "MANUAL_REVIEW resolved as SAFE_REPACK");
+                info!(
+                    batch_id,
+                    operator_note, "MANUAL_REVIEW resolved as SAFE_REPACK"
+                );
             }
             ManualReviewResolution::MarkFailed => {
                 let reason = format!("operator manual resolve (mark_failed): {operator_note}");
