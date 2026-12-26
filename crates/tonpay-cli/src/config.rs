@@ -234,20 +234,20 @@ impl AppConfig {
     }
 
     pub fn validate(&self) -> Result<()> {
-        if self.transport.toncenter_endpoints.is_empty() && self.transport.adnl_liteservers.is_empty() {
+        if self.transport.toncenter_endpoints.is_empty()
+            && self.transport.adnl_liteservers.is_empty()
+        {
             bail!("at least one Toncenter endpoint or ADNL liteserver must be configured");
         }
         if let Some(payin) = &self.payin {
-            TonAddress::parse(&payin.merchant_address)
-                .context("invalid payin.merchant_address")?;
+            TonAddress::parse(&payin.merchant_address).context("invalid payin.merchant_address")?;
             for j in &payin.jettons {
                 TonAddress::parse(&j.master)
                     .with_context(|| format!("invalid jetton master address for {}", j.symbol))?;
             }
         }
         if let Some(payout) = &self.payout {
-            TonAddress::parse(&payout.wallet_address)
-                .context("invalid payout.wallet_address")?;
+            TonAddress::parse(&payout.wallet_address).context("invalid payout.wallet_address")?;
             if payout.keystore_path.is_none() && payout.remote_signer.is_none() {
                 bail!("payout section requires either keystore_path or remote_signer");
             }

@@ -6,7 +6,12 @@ use tonpay_crypto::{EncryptedKeystore, InMemorySigner, KdfParams};
 use tonpay_ton::{derive_highload_v3_address, HIGHLOAD_V3_DEFAULT_TIMEOUT_SEC};
 
 /// Generates an Argon2id + AES-256-GCM encrypted keystore and prints the derived Highload v3 address.
-pub fn run_keygen(output: &Path, passphrase: &str, subwallet_id: u32, force: bool) -> Result<String> {
+pub fn run_keygen(
+    output: &Path,
+    passphrase: &str,
+    subwallet_id: u32,
+    force: bool,
+) -> Result<String> {
     if output.exists() && !force {
         bail!(
             "keystore already exists at {} (pass --force to overwrite)",
@@ -23,9 +28,18 @@ pub fn run_keygen(output: &Path, passphrase: &str, subwallet_id: u32, force: boo
 
     println!("Encrypted keystore saved to: {}", output.display());
     println!("Public key (hex):            {}", ks.public_key_hex);
-    println!("Highload v3 subwallet_id:    {} (0x{:x})", subwallet_id, subwallet_id);
-    println!("Highload v3 address (EQ):    {}", wallet_addr.to_bounceable());
-    println!("Highload v3 address (UQ):    {}", wallet_addr.to_non_bounceable());
+    println!(
+        "Highload v3 subwallet_id:    {} (0x{:x})",
+        subwallet_id, subwallet_id
+    );
+    println!(
+        "Highload v3 address (EQ):    {}",
+        wallet_addr.to_bounceable()
+    );
+    println!(
+        "Highload v3 address (UQ):    {}",
+        wallet_addr.to_non_bounceable()
+    );
     Ok(wallet_addr.to_bounceable())
 }
 

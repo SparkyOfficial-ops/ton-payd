@@ -19,7 +19,10 @@ pub async fn run_serve(cfg: AppConfig, enable_ui_override: Option<bool>) -> Resu
     let store = open_store(&cfg.database.url, cfg.database.max_connections)
         .await
         .context("failed to initialize database store")?;
-    info!(backend = store.backend_name(), "database connected and migrated");
+    info!(
+        backend = store.backend_name(),
+        "database connected and migrated"
+    );
 
     // Build multi-provider failover TON transport (optional ADNL LiteServers + Toncenter HTTP pool)
     let mut providers: Vec<Arc<dyn TonTransport>> = Vec::new();
@@ -68,14 +71,13 @@ pub async fn run_serve(cfg: AppConfig, enable_ui_override: Option<bool>) -> Resu
                 .keystore_path
                 .as_ref()
                 .context("payout.keystore_path missing")?;
-            let passphrase = std::env::var(&payout_sec.keystore_passphrase_env).with_context(
-                || {
+            let passphrase =
+                std::env::var(&payout_sec.keystore_passphrase_env).with_context(|| {
                     format!(
                         "missing keystore passphrase env var '{}'",
                         payout_sec.keystore_passphrase_env
                     )
-                },
-            )?;
+                })?;
             let ks = EncryptedKeystore::load_from_path(ks_path)
                 .with_context(|| format!("failed to load keystore {}", ks_path.display()))?;
             let in_mem = ks
